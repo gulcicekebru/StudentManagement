@@ -17,6 +17,13 @@ namespace StudentManagement.Services
         {
             _contextFactory = contextFactory;
         }
+        private readonly PaginationService _paginationService;
+
+        public CourseService(IDbContextFactory<StudentDbContext> contextFactory, PaginationService paginationService)
+        {
+            _contextFactory = contextFactory;
+            _paginationService = paginationService;
+        }
 
         public async Task InitializeCoursesAsync()
         {
@@ -149,17 +156,10 @@ namespace StudentManagement.Services
                 if (courseId>0)
                 {
                     tempList = tempList.Where(x => (x.CourseId == courseId));
-                }               
+                }
 
-                int totalEnrollments = await tempList.CountAsync();
 
-                int totalPageNumber = Math.Max(1, (int)Math.Ceiling((double)totalEnrollments / pageSize));
-
-                var courses = await tempList.AsNoTracking()
-                   .Skip((pageNumber - 1) * pageSize)
-                   .Take(pageSize).ToListAsync();
-
-                return new PaginatedResult<StudentCourse>(courses, totalEnrollments, totalPageNumber, pageNumber, pageSize);
+                return await _paginationService.CalculatePagination(tempList, pageNumber, pageSize);
             }
         }
 

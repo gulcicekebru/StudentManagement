@@ -7,6 +7,7 @@
 
 @inject StudentManagement.Services.StudentService studentService
 @inject StudentManagement.Services.NotificationService notificationService
+@inject StudentManagement.Services.PaginationService paginationService
 
 
 
@@ -200,7 +201,7 @@
     private Student studentUpdate { get; set; } = new();
 
     private List<string> headerNames = new List<string>(){ "Name", "LastName", "Midterm", "Final", "Average", "Is Passed" };
-    
+
 
     private Student studentToEdit { get; set; } = null;
     private int Id;
@@ -223,7 +224,6 @@
     private List<string> stateOptions = new List<string>() { "Passed", "Not Passed" };
     private EditContext? editContext;
     private List<string>? errorList = new();
-    private List<Notification> notificationList = new();
 
 
 
@@ -247,14 +247,14 @@
     private PaginatedResult<Student>? paginatedResult;
 
 
-    private bool CanGoNext =>
-    paginatedResult is not null &&
-    paginatedResult.CurrentPage < paginatedResult.TotalPages;
+    // private bool CanGoNext =>
+    // paginatedResult is not null &&
+    // paginatedResult.CurrentPage < paginatedResult.TotalPages;
 
-    private bool CanGoPrevious =>
-    paginatedResult is not null &&
-    paginatedResult.CurrentPage > 1;
-    private bool isToastNotificationOpen = false;
+    // private bool CanGoPrevious =>
+    // paginatedResult is not null &&
+    // paginatedResult.CurrentPage > 1;
+
 
 
 
@@ -294,10 +294,8 @@
     {
 
         paginatedResult = await studentService.FilteringProcesses(searchingText, chosenOption, chosenState, currentPage, pageSize);
-
         studentList = paginatedResult.Items;
-        totalPage = paginatedResult.TotalPages;
-        currentPage = paginatedResult.CurrentPage;
+
     }
 
 
@@ -305,6 +303,7 @@
     {
         try
         {
+
             paginatedResult = await studentService.FilteringProcesses(searchingText, chosenOption, chosenState, wantedPageNum, pageSize);
             studentList = paginatedResult.Items;
 
@@ -315,11 +314,6 @@
             isErrorModalOpen = true;
         }
 
-    }
-
-    private async Task ClearNotificationList()
-    {
-        notificationList.Clear();
     }
 
     private async Task CloseErrorModal()
@@ -461,7 +455,7 @@
             currentPage = 1;
             await GetUpdatedList();
             var tempPaginated = await studentService.FilteringProcesses(searchingText, chosenOption, chosenState, currentPage, pageSize);
-            var results = tempPaginated.Items;
+            var results =  tempPaginated.Items;
 
             if (currentVersion != searchVersion) 
                 return;
@@ -537,7 +531,7 @@
             searchingText = string.Empty;
             chosenState = string.Empty;
             currentPage = 1;
-            await studentService.FilteringProcesses(searchingText, chosenOption, chosenState, currentPage, pageSize);
+            await studentService.FilteringProcesses(searchingText, chosenOption, chosenState,currentPage, pageSize);
             await RefreshStatistics();
             await GetUpdatedList();
         }

@@ -3,6 +3,9 @@ using StudentManagement.Components.Pages;
 using StudentManagement.Data;
 using StudentManagement.Models;
 
+
+
+
 namespace StudentManagement.Services
 {
     public class StudentService
@@ -14,6 +17,13 @@ namespace StudentManagement.Services
             _contextFactory = contextFactory;
         }
 
+        private readonly PaginationService _paginationService;
+
+        public StudentService(IDbContextFactory<StudentDbContext> contextFactory, PaginationService paginationService)
+        {
+            _contextFactory = contextFactory;
+            _paginationService = paginationService;
+        }
         public enum DeleteStudentResult
         {
             Deleted,
@@ -139,14 +149,14 @@ namespace StudentManagement.Services
             {
                 var tempList = _context.Students.AsQueryable();
 
-                if (pageNumber <= 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be greater than zero");
-                }
-                if (pageSize <= 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be greater than zero");
-                }
+                //if (pageNumber <= 0)
+                //{
+                //    throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be greater than zero");
+                //}
+                //if (pageSize <= 0)
+                //{
+                //    throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be greater than zero");
+                //}
 
                 // arama dolu mu?
                 if (!string.IsNullOrWhiteSpace(searchText))
@@ -210,15 +220,14 @@ namespace StudentManagement.Services
                     
                 }
 
-                int totalStudents = await tempList.CountAsync();
+                //int totalStudents = await tempList.CountAsync();
 
-                int totalPageNumber = Math.Max(1, (int)Math.Ceiling((double)totalStudents / pageSize));
+                //int totalPageNumber = Math.Max(1, (int)Math.Ceiling((double)totalStudents / pageSize));
 
-                var students = await tempList.AsNoTracking()
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize).ToListAsync();
+                //var students = await tempList.AsNoTracking()
+                //    .ToListAsync();
 
-                return new PaginatedResult<Student>(students, totalStudents, totalPageNumber, pageNumber, pageSize);
+                return await _paginationService.CalculatePagination(tempList,pageNumber,pageSize);
 
             }
         }
