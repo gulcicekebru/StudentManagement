@@ -16,6 +16,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<CourseService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<PaginationService>();
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents().AddInteractiveServerComponents();
 

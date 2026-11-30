@@ -1,6 +1,7 @@
 ﻿@implements IDisposable
 
 @using StudentManagement.Components.Pages
+@using StudentManagement.Models
 @* 
 NotificationService içerisindeki bildirimleri okumak.
 foreach ile TostNotification component'lerini oluşturmak.
@@ -17,9 +18,17 @@ Service içerisinde yeni bildirim eklendiğinde kendisini yeniden render etmek. 
                 gap:10px;">
         @foreach (var notification in notificationService.NotificationList)
         {
-         <TostNotification @key="notification" @bind-IsVisible="notification.IsVisible" NotificationText="@notification.NotificationText"
+        <TostNotification @key="notification" IsVisible="@notification.IsVisible" IsVisibleChanged="@(value => HandleVisibiltyChanged(notification, value))" NotificationText="@notification.NotificationText"
                         NotificationType="notification.NotificationType"
             ></TostNotification>
+
+            //bind-IsVisible yazmak aşağıdakini yazmak aslında
+            //IsVisible ="notification.IsVisible"
+            //IsVisibleChanged = "@(value => notification.IsVisible = value)"
+
+            //artık bind-IsVisible yerine IsVisibleChanged ile notification'ın durumu değişti mi false oldu mu?
+            //diye bakacağız buna göre de HandleVisibiltyChanged metoduna bakıp eğer false ise yani kapanmış ise 
+            //listeden sileceğiz.
         }
 </div>
 
@@ -40,6 +49,15 @@ Service içerisinde yeni bildirim eklendiğinde kendisini yeniden render etmek. 
     public void Dispose()
     {
         notificationService.NotificationAction -= RefreshUI;
+    }
+
+    private void HandleVisibiltyChanged(Notification notification, bool isVisible)
+    {
+        notification.IsVisible = isVisible;
+        if (notification.IsVisible == false)
+        {
+            notificationService.RemoveNotification(notification);
+        }
     }
 
 }
